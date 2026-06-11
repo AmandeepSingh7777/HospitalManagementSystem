@@ -1,0 +1,64 @@
+version: '3.9'
+
+services:
+
+  sqlserver:
+
+    image:
+      mcr.microsoft.com/mssql/server:2022-latest
+
+    container_name:
+      hospital_sqlserver
+
+    environment:
+      SA_PASSWORD: "YourStrong@Pass123"
+      ACCEPT_EULA: "Y"
+
+    ports:
+      - "1433:1433"
+
+    volumes:
+      - sql_data:/var/opt/mssql
+
+  backend:
+
+    build:
+      context: ./HospitalManagement.API
+
+    container_name:
+      hospital_backend
+
+    ports:
+      - "5000:8080"
+
+    depends_on:
+      - sqlserver
+
+    environment:
+
+      ConnectionStrings__DefaultConnection:
+        Server=hospital_sqlserver;
+        Database=HospitalManagementDB;
+        User=sa;
+        Password=YourStrong@Pass123;
+        TrustServerCertificate=True;
+
+      ASPNETCORE_ENVIRONMENT:
+        Development
+
+  frontend:
+
+    build:
+      context: ./hospital-management-client
+
+    container_name:
+      hospital_frontend
+
+    ports:
+      - "3000:80"
+
+    depends_on:
+      - backend
+
+volumes:
+  sql_data:
